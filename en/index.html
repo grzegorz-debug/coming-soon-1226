@@ -1301,15 +1301,32 @@
     (() => {
       const modal = document.getElementById("gk-holiday-modal");
       if (!modal) return;
-      if (new Date() > new Date("2027-01-07T00:00:00")) return;
+
+      const forceShow = new URLSearchParams(window.location.search).has("kartka");
+      if (!forceShow && new Date() > new Date("2027-01-07T00:00:00")) return;
+
       const key = "gk_holiday_2027_closed";
-      if (sessionStorage.getItem(key)) return;
+      let alreadyClosed = false;
+      try {
+        alreadyClosed = sessionStorage.getItem(key) === "1";
+      } catch {}
+
+      if (!forceShow && alreadyClosed) return;
+
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.body.style.overflow = "hidden";
 
       setTimeout(() => modal.classList.add("is-visible"), 300);
 
       const close = () => {
         modal.classList.remove("is-visible");
-        sessionStorage.setItem(key, "1");
+        document.body.style.overflow = "";
+        try {
+          sessionStorage.setItem(key, "1");
+        } catch {}
         setTimeout(() => modal.remove(), 350);
       };
 

@@ -1302,10 +1302,17 @@
 
       if (!forceShow && alreadyClosed) return;
 
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.body.style.overflow = "hidden";
+
       setTimeout(() => modal.classList.add("is-visible"), 300);
 
       const close = () => {
         modal.classList.remove("is-visible");
+        document.body.style.overflow = "";
         try {
           sessionStorage.setItem(key, "1");
         } catch {}
